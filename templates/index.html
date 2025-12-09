@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Performance Predictor (SDG 4)</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            width: 400px;
+            text-align: center;
+        }
+        h2 { color: #C5192D; } /* SDG 4 Red Color */
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #C5192D;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover { background-color: #a01323; }
+        .result {
+            margin-top: 20px;
+            font-weight: bold;
+            font-size: 1.2em;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>SDG 4: Quality Education</h2>
+        <p>Student Grade Predictor</p>
+        
+        <form action="{{ url_for('predict')}}" method="post">
+            
+            <label>Weekly Study Time (1=Low, 4=High)</label>
+            <input type="number" name="studytime" placeholder="e.g. 3" required min="1" max="4">
+
+            <label>Past Failures (0-3)</label>
+            <input type="number" name="failures" placeholder="e.g. 0" required min="0" max="3">
+
+            <label>Absences (0-93)</label>
+            <input type="number" name="absences" placeholder="e.g. 4" required>
+
+            <label>Period 1 Grade (0-20)</label>
+            <input type="number" name="G1" placeholder="e.g. 14" required min="0" max="20">
+
+            <button type="submit">Predict Final Grade</button>
+        </form>
+
+        <div class="result">
+            {{ prediction_text }}
+        </div>
+    </div>
+
+</body>
+</html>
