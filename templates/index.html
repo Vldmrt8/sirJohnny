@@ -3,80 +3,512 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Performance Predictor (SDG 4)</title>
+    <title>SirJohnny - SDG 4 Predictor</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
     <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f0f2f5;
-            display: flex;
-            justify-content: center;
+        :root {
+            --primary-color: #C5192D;
+            --primary-hover: #a01323;
+            --secondary-color: #2c3e50;
+            --light-gray: #f4f7f6;
+            --medium-gray: #ecf0f1;
+            --dark-gray: #333;
+            --white: #ffffff;
+        }
+        
+        body { 
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; 
+            background-color: var(--light-gray); 
+            color: var(--dark-gray); 
+            margin: 0; 
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container { 
+            max-width: 800px; 
+            margin: 20px auto; 
+            background: var(--white); 
+            padding: 40px; 
+            border-radius: 12px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); 
+        }
+        
+        h2 { 
+            color: var(--primary-color); 
+            text-align: center; 
+            margin-bottom: 5px; 
+            font-weight: 700;
+        }
+        
+        .subtitle { 
+            text-align: center; 
+            color: #666; 
+            margin-bottom: 30px; 
+            font-size: 1.1em;
+        }
+        
+        .form-group { 
+            margin-bottom: 20px; 
+        }
+        
+        label { 
+            display: block; 
+            font-weight: 600; 
+            margin-bottom: 8px; 
+            font-size: 15px;
+            color: var(--secondary-color);
+        }
+        
+        input, select { 
+            width: 100%; 
+            padding: 12px 15px; 
+            border: 1px solid #ddd; 
+            border-radius: 6px; 
+            box-sizing: border-box; 
+            font-size: 15px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        
+        input:focus, select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(197, 25, 45, 0.15);
+            outline: none;
+        }
+        
+        .grid { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 20px; 
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            font-weight: 600;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            display: inline-flex;
             align-items: center;
-            height: 100vh;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border: none;
+        }
+        
+        .btn-primary:hover, .btn-primary:focus {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .btn-outline-primary {
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            background: transparent;
+        }
+        
+        .btn-outline-primary:hover {
+            background-color: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .result { 
+            margin: 30px 0; 
+            text-align: center; 
+            font-size: 1.5em; 
+            font-weight: bold; 
+            color: var(--secondary-color); 
+            padding: 20px; 
+            background: var(--medium-gray); 
+            border-radius: 8px;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .status-container {
+            margin: 25px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #6c757d;
+        }
+        
+        .status-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .status-title {
+            font-weight: 600;
+            color: var(--secondary-color);
             margin: 0;
         }
-        .container {
-            background-color: white;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-            width: 400px;
-            text-align: center;
+        
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
         }
-        h2 { color: #C5192D; } /* SDG 4 Red Color */
-        input {
-            width: 100%;
-            padding: 10px;
-            margin: 10px 0;
-            box-sizing: border-box;
-            border: 1px solid #ccc;
+        
+        .status-badge.training {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-badge.ready {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .status-badge.error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        #trainingOutput {
+            font-family: 'Courier New', Courier, monospace;
+            background: #1e1e1e;
+            color: #e0e0e0;
+            padding: 15px;
             border-radius: 5px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-top: 10px;
+            white-space: pre-wrap;
         }
-        button {
-            width: 100%;
-            padding: 10px;
-            background-color: #C5192D;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 16px;
+        
+        .section-title {
+            color: var(--secondary-color);
+            border-bottom: 2px solid var(--medium-gray);
+            padding-bottom: 10px;
+            margin: 30px 0 20px;
+            font-weight: 600;
         }
-        button:hover { background-color: #a01323; }
-        .result {
-            margin-top: 20px;
-            font-weight: bold;
-            font-size: 1.2em;
-            color: #333;
+        
+        .alert {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 6px;
+        }
+        
+        .alert-warning {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            color: #856404;
+        }
+        
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 20px;
+            }
         }
     </style>
 </head>
 <body>
 
-    <div class="container">
-        <h2>SDG 4: Quality Education</h2>
-        <p>Student Grade Predictor</p>
+<div class="container">
+    <h2>SDG 4: Quality Education</h2>
+    <p class="subtitle">Student Performance Forecasting System</p>
+    
+    <!-- Model Training Section -->
+    <div class="model-training-section">
+        <h3 class="section-title">Model Training</h3>
         
-        <form action="{{ url_for('predict')}}" method="post">
+        {% if not model_exists %}
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <strong>No trained model found.</strong> Please train the model first before making predictions.
+        </div>
+        {% endif %}
+        
+        <div class="status-container">
+            <div class="status-header">
+                <h4 class="status-title">Model Status</h4>
+                <span id="modelStatusBadge" class="status-badge {{ 'ready' if model_exists else 'error' }}">
+                    {{ 'Ready' if model_exists else 'Not Trained' }}
+                </span>
+            </div>
             
-            <label>Weekly Study Time (1=Low, 4=High)</label>
-            <input type="number" name="studytime" placeholder="e.g. 3" required min="1" max="4">
-
-            <label>Past Failures (0-3)</label>
-            <input type="number" name="failures" placeholder="e.g. 0" required min="0" max="3">
-
-            <label>Absences (0-93)</label>
-            <input type="number" name="absences" placeholder="e.g. 4" required>
-
-            <label>Period 1 Grade (0-20)</label>
-            <input type="number" name="G1" placeholder="e.g. 14" required min="0" max="20">
-
-            <button type="submit">Predict Final Grade</button>
-        </form>
-
-        <div class="result">
-            {{ prediction_text }}
+            <p id="modelStatusText">
+                {{ 'Model is trained and ready for predictions.' if model_exists 
+                   else 'The model needs to be trained before making predictions.' }}
+            </p>
+            
+            <div class="d-grid gap-2 d-md-flex justify-content-md-start mt-3">
+                <button id="trainModelBtn" class="btn btn-primary me-md-2" 
+                        data-loading-text="<span class='spinner-border spinner-border-sm me-2' role='status' aria-hidden='true'></span>Training...">
+                    <i class="bi bi-gear-wide-connected me-2"></i>Train Model
+                </button>
+                
+                <a href="{{ url_for('model_dashboard') }}" 
+                   class="btn btn-outline-primary {{ 'disabled' if not model_exists }}" 
+                   id="viewDashboardBtn">
+                    <i class="bi bi-graph-up me-2"></i>View Dashboard
+                </a>
+            </div>
+        </div>
+        
+        <div id="trainingStatus" class="mt-4" style="display: none;">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h5 class="mb-0">Training Progress</h5>
+                <div class="spinner-border text-primary spinner-border-sm" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </div>
+            <div class="progress mb-3" style="height: 8px;">
+                <div id="trainingProgress" class="progress-bar progress-bar-striped progress-bar-animated" 
+                     role="progressbar" style="width: 0%"></div>
+            </div>
+            <div id="trainingOutput" class="mb-3"></div>
         </div>
     </div>
+    
+    <hr class="my-4">
+    
+    <!-- Prediction Form Section -->
+    <div class="prediction-section">
+        <h3 class="section-title">Student Performance Prediction</h3>
+    
+    <form action="{{ url_for('predict')}}" method="post">
+        <div class="grid">
+            <div class="form-group">
+                <label>Student Age</label>
+                <input type="number" name="age" value="16" min="15" max="22" required>
+            </div>
+            <div class="form-group">
+                <label>Past Failures (0-3)</label>
+                <input type="number" name="failures" value="0" min="0" max="3" required>
+            </div>
+            <div class="form-group">
+                <label>Study Time (1-4 hrs/wk)</label>
+                <input type="number" name="studytime" value="2" min="1" max="4" required>
+            </div>
+            <div class="form-group">
+                <label>Travel Time (1-4)</label>
+                <input type="number" name="traveltime" value="1" min="1" max="4" required>
+            </div>
+            <div class="form-group">
+                <label>Absences (0-93)</label>
+                <input type="number" name="absences" value="0" min="0" max="93" required>
+            </div>
+            <div class="form-group">
+                <label>G1 Score (0-20)</label>
+                <input type="number" name="G1" value="12" min="0" max="20" required>
+            </div>
+        </div>
+
+        <hr>
+
+        <div class="grid">
+            <div class="form-group">
+                <label>Mother's Education (0-4)</label>
+                <input type="number" name="Medu" value="2" min="0" max="4" required>
+            </div>
+            <div class="form-group">
+                <label>Father's Education (0-4)</label>
+                <input type="number" name="Fedu" value="2" min="0" max="4" required>
+            </div>
+            <div class="form-group">
+                <label>Mother's Job</label>
+                <select name="Mjob">
+                    <option value="other">Other</option>
+                    <option value="at_home">At Home</option>
+                    <option value="health">Health Sector</option>
+                    <option value="services">Services</option>
+                    <option value="teacher">Teacher</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Internet Access</label>
+                <select name="internet">
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Higher Education Goal</label>
+                <select name="higher">
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>In Romantic Relationship</label>
+                <select name="romantic">
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                </select>
+            </div>
+            <input type="hidden" name="Fjob" value="other">
+        </div>
+
+        <button type="submit">Generate Forecast</button>
+    </form>
+
+    {% if prediction_text %}
+    <div class="result">
+        {{ prediction_text }}
+    </div>
+    {% endif %}
+    </div>
+</div>
+
+<!-- Add JavaScript for handling model training -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+$(document).ready(function() {
+    const trainBtn = $('#trainModelBtn');
+    const trainingStatus = $('#trainingStatus');
+    const trainingOutput = $('#trainingOutput');
+    const progressBar = $('#trainingProgress');
+    const modelStatusBadge = $('#modelStatusBadge');
+    const modelStatusText = $('#modelStatusText');
+    const viewDashboardBtn = $('#viewDashboardBtn');
+    
+    // Check model status on page load
+    checkModelStatus();
+    
+    // Train model button click handler
+    trainBtn.on('click', function() {
+        const $btn = $(this).button('loading');
+        trainingStatus.fadeIn();
+        trainingOutput.html('Starting model training...\n');
+        
+        // Disable buttons during training
+        trainBtn.prop('disabled', true);
+        viewDashboardBtn.addClass('disabled');
+        
+        // Start training
+        startTraining();
+    });
+    
+    function startTraining() {
+        // Reset progress
+        progressBar.css('width', '0%').attr('aria-valuenow', 0);
+        trainingOutput.html('Initializing model training...\n');
+        
+        // Start checking training status
+        checkTrainingStatus(0);
+        
+        // Start the training process
+        $.ajax({
+            url: '/train',
+            type: 'POST',
+            success: function(response) {
+                if (response.status === 'success') {
+                    trainingOutput.append('Training started successfully. This may take a few minutes...\n');
+                } else {
+                    trainingOutput.append('Error: ' + response.message + '\n');
+                    trainingComplete(false);
+                }
+            },
+            error: function(xhr, status, error) {
+                trainingOutput.append('Error starting training: ' + error + '\n');
+                trainingComplete(false);
+            }
+        });
+    }
+    
+    function checkTrainingStatus(progress) {
+        // Update progress bar
+        progress = Math.min(progress + Math.random() * 5, 95); // Simulate progress
+        progressBar.css('width', progress + '%').attr('aria-valuenow', progress);
+        
+        // Check training status
+        $.get('/training_status', function(data) {
+            if (data.output) {
+                trainingOutput.append(data.output);
+                trainingOutput.scrollTop(trainingOutput[0].scrollHeight);
+            }
+            
+            if (data.in_progress) {
+                // Continue checking status
+                setTimeout(() => checkTrainingStatus(progress + 5), 1000);
+            } else {
+                // Training complete
+                trainingComplete(true);
+            }
+        }).fail(function() {
+            trainingOutput.append('Error checking training status.\n');
+            trainingComplete(false);
+        });
+    }
+    
+    function trainingComplete(success) {
+        // Update UI based on training result
+        if (success) {
+            progressBar.css('width', '100%').attr('aria-valuenow', 100);
+            trainingOutput.append('\nTraining completed successfully!\n');
+            
+            // Update model status
+            modelStatusBadge.removeClass('error').addClass('ready').text('Ready');
+            modelStatusText.text('Model is trained and ready for predictions.');
+            viewDashboardBtn.removeClass('disabled');
+            
+            // Show success message
+            $('<div class="alert alert-success mt-3">' +
+              '<i class="bi bi-check-circle-fill me-2"></i>' +
+              'Model trained successfully! You can now make predictions.' +
+              '</div>').insertBefore(trainBtn.parent());
+        } else {
+            progressBar.removeClass('progress-bar-animated progress-bar-striped')
+                     .addClass('bg-danger');
+            trainingOutput.append('\nTraining failed. Please try again.\n');
+            
+            // Show error message
+            $('<div class="alert alert-danger mt-3">' +
+              '<i class="bi bi-exclamation-triangle-fill me-2"></i>' +
+              'Training failed. Please check the output and try again.' +
+              '</div>').insertBefore(trainBtn.parent());
+        }
+        
+        // Reset button state
+        trainBtn.button('reset');
+        trainBtn.prop('disabled', false);
+    }
+    
+    function checkModelStatus() {
+        $.get('/check_model', function(data) {
+            if (data.exists) {
+                modelStatusBadge.removeClass('error').addClass('ready').text('Ready');
+                modelStatusText.text('Model is trained and ready for predictions.');
+                viewDashboardBtn.removeClass('disabled');
+            } else {
+                modelStatusBadge.removeClass('ready').addClass('error').text('Not Trained');
+                modelStatusText.text('The model needs to be trained before making predictions.');
+                viewDashboardBtn.addClass('disabled');
+            }
+        });
+    }
+    
+    // Enable tooltips
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+</script>
 
 </body>
 </html>
