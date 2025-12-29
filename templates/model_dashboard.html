@@ -1,16 +1,7 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Model Dashboard - SDG 4 Predictor</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+{% extends "base.html" %}
+
+{% block content %}
     <style>
-        body { 
-            background-color: #f8f9fa;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
         .dashboard-header {
             background: linear-gradient(135deg, #C5192D 0%, #a01323 100%);
             color: white;
@@ -78,13 +69,14 @@
             box-shadow: 0 6px 16px rgba(0,0,0,0.2);
             color: white;
         }
-        .img-fluid {
+        .viz-img {
             border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-            transition: transform 0.3s;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+            transition: transform 0.3s, box-shadow 0.3s;
         }
-        .img-fluid:hover {
+        .viz-img:hover {
             transform: scale(1.02);
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.24);
         }
         .model-params {
             background: #f8f9fa;
@@ -107,15 +99,27 @@
         }
         .param-value {
             font-weight: 600;
-            color: #212529;
+            color: #111827;
+        }
+
+        .mini-chart-bar {
+            height: 0.65rem;
+            border-radius: 999px;
+            background: #e5e7eb;
+            overflow: hidden;
+        }
+
+        .mini-chart-bar-fill {
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #C5192D, #f97316);
+        }
+
+        .mini-chart-label {
+            font-size: 0.8rem;
+            color: #4b5563;
         }
     </style>
-</head>
-<body>
-    <!-- Back Button -->
-    <a href="{{ url_for('home') }}" class="back-btn">
-        <i class="bi bi-arrow-left" style="font-size: 1.5rem;"></i>
-    </a>
 
     <!-- Header -->
     <div class="dashboard-header">
@@ -134,7 +138,7 @@
         </div>
     </div>
 
-    <div class="container mb-5">
+    <div class="container mb-4 mt-3">
         <!-- Model Performance Summary -->
         <div class="row mb-4">
             <div class="col-12">
@@ -201,11 +205,26 @@
                         {% if feature_importance_img %}
                             <img src="{{ url_for('serve_figure', filename=feature_importance_img) }}" 
                                  alt="Feature Importance" 
-                                 class="img-fluid">
-                            <p class="text-muted mt-2 small">
-                                The most influential features in predicting student performance, ranked by importance.
-                            </p>
-                        {% else %}
+                                 class="img-fluid viz-img mb-3">
+                        {% endif %}
+
+                        {% if metrics.top_features %}
+                            <p class="text-muted small mb-2">Top features ranked by importance:</p>
+                            <div class="d-flex flex-column gap-2">
+                                {% for feat in metrics.top_features %}
+                                    {% set pct = (feat.importance / metrics.top_features[0].importance * 100) | round(1) if metrics.top_features[0].importance else 0 %}
+                                    <div>
+                                        <div class="d-flex justify-content-between mini-chart-label mb-1">
+                                            <span>{{ feat.feature }}</span>
+                                            <span>{{ '%.2f' % feat.importance }}</span>
+                                        </div>
+                                        <div class="mini-chart-bar">
+                                            <div class="mini-chart-bar-fill" style="width: {{ pct }}%"></div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% elif not feature_importance_img %}
                             <div class="alert alert-warning">
                                 <i class="bi bi-exclamation-triangle me-2"></i>
                                 Feature importance visualization not available.
@@ -219,17 +238,33 @@
             <div class="col-lg-6 mb-4">
                 <div class="card h-100">
                     <div class="card-header">
-                        <i class="bi bi-graph-up me-2"></i>Model Comparison
+                        <i class="bi bi-graph-up me-2"></i>Model Comparison (R²)
                     </div>
                     <div class="card-body">
                         {% if model_comparison_img %}
                             <img src="{{ url_for('serve_figure', filename=model_comparison_img) }}" 
                                  alt="Model Comparison" 
-                                 class="img-fluid">
-                            <p class="text-muted mt-2 small">
-                                Comparison of different models based on R² score. Higher values indicate better performance.
-                            </p>
-                        {% else %}
+                                 class="img-fluid viz-img mb-3">
+                        {% endif %}
+
+                        {% if metrics.metrics %}
+                            <p class="text-muted small mb-2">R² scores per model (higher is better):</p>
+                            <div class="d-flex flex-column gap-2">
+                                {% set max_r2 = metrics.metrics[metrics.best_model].test_r2 if metrics.best_model in metrics.metrics else 1 %}
+                                {% for model_name, model_metrics in metrics.metrics.items() %}
+                                    {% set pct = (model_metrics.test_r2 / max_r2 * 100) | round(1) if max_r2 else 0 %}
+                                    <div>
+                                        <div class="d-flex justify-content-between mini-chart-label mb-1">
+                                            <span>{{ model_name }}</span>
+                                            <span>{{ '%.3f' % model_metrics.test_r2 }}</span>
+                                        </div>
+                                        <div class="mini-chart-bar">
+                                            <div class="mini-chart-bar-fill" style="width: {{ pct }}%"></div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% elif not model_comparison_img %}
                             <div class="alert alert-warning">
                                 <i class="bi bi-exclamation-triangle me-2"></i>
                                 Model comparison visualization not available.
@@ -283,26 +318,4 @@
         </div>
     </div>
 
-    <!-- Footer -->
-    <footer class="bg-light py-4 mt-5">
-        <div class="container text-center">
-            <p class="text-muted mb-0">
-                &copy; {{ now.year }} SDG 4 Predictor | 
-                <a href="#" class="text-decoration-none">About</a> | 
-                <a href="#" class="text-decoration-none">Documentation</a>
-            </p>
-        </div>
-    </footer>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        // Set current year in footer
-        document.addEventListener('DOMContentLoaded', function() {
-            const yearElement = document.querySelector('.current-year');
-            if (yearElement) {
-                yearElement.textContent = new Date().getFullYear();
-            }
-        });
-    </script>
-</body>
-</html>
+{% endblock %}

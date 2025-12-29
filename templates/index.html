@@ -1,514 +1,236 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SirJohnny - SDG 4 Predictor</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
-    <style>
-        :root {
-            --primary-color: #C5192D;
-            --primary-hover: #a01323;
-            --secondary-color: #2c3e50;
-            --light-gray: #f4f7f6;
-            --medium-gray: #ecf0f1;
-            --dark-gray: #333;
-            --white: #ffffff;
-        }
-        
-        body { 
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; 
-            background-color: var(--light-gray); 
-            color: var(--dark-gray); 
-            margin: 0; 
-            padding: 20px;
-            line-height: 1.6;
-        }
-        
-        .container { 
-            max-width: 800px; 
-            margin: 20px auto; 
-            background: var(--white); 
-            padding: 40px; 
-            border-radius: 12px; 
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1); 
-        }
-        
-        h2 { 
-            color: var(--primary-color); 
-            text-align: center; 
-            margin-bottom: 5px; 
-            font-weight: 700;
-        }
-        
-        .subtitle { 
-            text-align: center; 
-            color: #666; 
-            margin-bottom: 30px; 
-            font-size: 1.1em;
-        }
-        
-        .form-group { 
-            margin-bottom: 20px; 
-        }
-        
-        label { 
-            display: block; 
-            font-weight: 600; 
-            margin-bottom: 8px; 
-            font-size: 15px;
-            color: var(--secondary-color);
-        }
-        
-        input, select { 
-            width: 100%; 
-            padding: 12px 15px; 
-            border: 1px solid #ddd; 
-            border-radius: 6px; 
-            box-sizing: border-box; 
-            font-size: 15px;
-            transition: border-color 0.3s, box-shadow 0.3s;
-        }
-        
-        input:focus, select:focus {
-            border-color: var(--primary-color);
-            box-shadow: 0 0 0 0.2rem rgba(197, 25, 45, 0.15);
-            outline: none;
-        }
-        
-        .grid { 
-            display: grid; 
-            grid-template-columns: 1fr 1fr; 
-            gap: 20px; 
-        }
-        
-        .btn {
-            padding: 12px 24px;
-            font-weight: 600;
-            border-radius: 6px;
-            transition: all 0.3s ease;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-        
-        .btn-primary {
-            background-color: var(--primary-color);
-            border: none;
-        }
-        
-        .btn-primary:hover, .btn-primary:focus {
-            background-color: var(--primary-hover);
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-        }
-        
-        .btn-outline-primary {
-            color: var(--primary-color);
-            border: 2px solid var(--primary-color);
-            background: transparent;
-        }
-        
-        .btn-outline-primary:hover {
-            background-color: var(--primary-color);
-            color: white;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-        }
-        
-        .btn:disabled {
-            opacity: 0.7;
-            cursor: not-allowed;
-            transform: none !important;
-        }
-        
-        .result { 
-            margin: 30px 0; 
-            text-align: center; 
-            font-size: 1.5em; 
-            font-weight: bold; 
-            color: var(--secondary-color); 
-            padding: 20px; 
-            background: var(--medium-gray); 
-            border-radius: 8px;
-            border-left: 4px solid var(--primary-color);
-        }
-        
-        .status-container {
-            margin: 25px 0;
-            padding: 20px;
-            background: #f8f9fa;
-            border-radius: 8px;
-            border-left: 4px solid #6c757d;
-        }
-        
-        .status-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-        }
-        
-        .status-title {
-            font-weight: 600;
-            color: var(--secondary-color);
-            margin: 0;
-        }
-        
-        .status-badge {
-            padding: 5px 10px;
-            border-radius: 20px;
-            font-size: 0.8em;
-            font-weight: 600;
-        }
-        
-        .status-badge.training {
-            background-color: #fff3cd;
-            color: #856404;
-        }
-        
-        .status-badge.ready {
-            background-color: #d4edda;
-            color: #155724;
-        }
-        
-        .status-badge.error {
-            background-color: #f8d7da;
-            color: #721c24;
-        }
-        
-        #trainingOutput {
-            font-family: 'Courier New', Courier, monospace;
-            background: #1e1e1e;
-            color: #e0e0e0;
-            padding: 15px;
-            border-radius: 5px;
-            max-height: 200px;
-            overflow-y: auto;
-            font-size: 14px;
-            line-height: 1.5;
-            margin-top: 10px;
-            white-space: pre-wrap;
-        }
-        
-        .section-title {
-            color: var(--secondary-color);
-            border-bottom: 2px solid var(--medium-gray);
-            padding-bottom: 10px;
-            margin: 30px 0 20px;
-            font-weight: 600;
-        }
-        
-        .alert {
-            margin: 20px 0;
-            padding: 15px;
-            border-radius: 6px;
-        }
-        
-        .alert-warning {
-            background-color: #fff3cd;
-            border-left: 4px solid #ffc107;
-            color: #856404;
-        }
-        
-        @media (max-width: 768px) {
-            .grid {
-                grid-template-columns: 1fr;
-            }
-            
-            .container {
-                padding: 20px;
-            }
-        }
-    </style>
-</head>
-<body>
+{% extends "base.html" %}
 
-<div class="container">
-    <h2>SDG 4: Quality Education</h2>
-    <p class="subtitle">Student Performance Forecasting System</p>
-    
-    <!-- Model Training Section -->
-    <div class="model-training-section">
-        <h3 class="section-title">Model Training</h3>
-        
-        {% if not model_exists %}
-        <div class="alert alert-warning">
-            <i class="bi bi-exclamation-triangle-fill me-2"></i>
-            <strong>No trained model found.</strong> Please train the model first before making predictions.
+{% block content %}
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+        <div>
+            <h2 class="h4 text-uppercase text-muted mb-1">SDG 4: Quality Education</h2>
+            <h1 class="h3 fw-bold mb-1">Dashboard</h1>
+            <p class="text-muted mb-0">Overview of model performance, insights, and quick links.</p>
         </div>
-        {% endif %}
-        
-        <div class="status-container">
-            <div class="status-header">
-                <h4 class="status-title">Model Status</h4>
-                <span id="modelStatusBadge" class="status-badge {{ 'ready' if model_exists else 'error' }}">
-                    {{ 'Ready' if model_exists else 'Not Trained' }}
-                </span>
-            </div>
-            
-            <p id="modelStatusText">
-                {{ 'Model is trained and ready for predictions.' if model_exists 
-                   else 'The model needs to be trained before making predictions.' }}
-            </p>
-            
-            <div class="d-grid gap-2 d-md-flex justify-content-md-start mt-3">
-                <button id="trainModelBtn" class="btn btn-primary me-md-2" 
-                        data-loading-text="<span class='spinner-border spinner-border-sm me-2' role='status' aria-hidden='true'></span>Training...">
-                    <i class="bi bi-gear-wide-connected me-2"></i>Train Model
-                </button>
-                
-                <a href="{{ url_for('model_dashboard') }}" 
-                   class="btn btn-outline-primary {{ 'disabled' if not model_exists }}" 
-                   id="viewDashboardBtn">
-                    <i class="bi bi-graph-up me-2"></i>View Dashboard
-                </a>
-            </div>
+
+        <div class="text-end">
+            <span class="badge bg-light text-dark mb-1">
+                <i class="bi bi-shield-check me-1 text-success"></i>
+                AI-powered prediction
+            </span>
+            <div class="small text-muted">SirJohnny Student Performance Predictor</div>
         </div>
-        
-        <div id="trainingStatus" class="mt-4" style="display: none;">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-                <h5 class="mb-0">Training Progress</h5>
-                <div class="spinner-border text-primary spinner-border-sm" role="status">
-                    <span class="visually-hidden">Loading...</span>
+    </div>
+
+    <section class="mt-3">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title mb-2"><i class="bi bi-cpu me-2"></i>Model Status</h5>
+                        <p class="mb-2">
+                            {% if model_exists %}
+                                <span class="badge bg-success">Ready</span>
+                            {% else %}
+                                <span class="badge bg-danger">Not Trained</span>
+                            {% endif %}
+                        </p>
+                        <p class="small text-muted mb-3">
+                            {% if model_exists %}
+                                Model is trained and ready for predictions.
+                            {% else %}
+                                Train the model using the Train Model tab to unlock predictions and dashboard insights.
+                            {% endif %}
+                        </p>
+                        <div class="d-grid gap-2">
+                            <a href="{{ url_for('train_page') }}" class="btn btn-primary btn-sm">
+                                <i class="bi bi-gear-wide-connected me-1"></i>Go to Train Model
+                            </a>
+                            <a href="{{ url_for('predict_page') }}" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-magic me-1"></i>Go to Predict
+                            </a>
+                        </div>
+                    </div>
                 </div>
             </div>
-            <div class="progress mb-3" style="height: 8px;">
-                <div id="trainingProgress" class="progress-bar progress-bar-striped progress-bar-animated" 
-                     role="progressbar" style="width: 0%"></div>
+
+            <div class="col-md-8">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="card-title mb-0"><i class="bi bi-speedometer2 me-2"></i>Performance Snapshot</h5>
+                            {% if metrics and metrics.best_model %}
+                                <span class="badge bg-secondary">Best model: {{ metrics.best_model }}</span>
+                            {% endif %}
+                        </div>
+
+                        {% if metrics and metrics.metrics %}
+                            {% set bm = metrics.metrics[metrics.best_model] %}
+                            <div class="row text-center">
+                                <div class="col-md-4 mb-3 mb-md-0">
+                                    <div class="metric-card">
+                                        <div class="metric-label">R² (Test)</div>
+                                        <div class="metric-value">{{ "%.4f"|format(bm.test_r2) }}</div>
+                                        <small class="text-muted">Explained variance</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3 mb-md-0">
+                                    <div class="metric-card">
+                                        <div class="metric-label">MAE</div>
+                                        <div class="metric-value">{{ "%.2f"|format(bm.test_mae) }}</div>
+                                        <small class="text-muted">Avg absolute error</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="metric-card">
+                                        <div class="metric-label">RMSE</div>
+                                        <div class="metric-value">{{ "%.2f"|format(bm.test_rmse) }}</div>
+                                        <small class="text-muted">Penalizes large errors</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="small text-muted mt-3 mb-0">
+                                These metrics summarize how well the model predicts students' final grades on unseen test data.
+                            </p>
+                        {% else %}
+                            <div class="alert alert-info mb-0">
+                                <i class="bi bi-info-circle me-2"></i>
+                                Once you train a model, key performance metrics and insights will appear here.
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
             </div>
-            <div id="trainingOutput" class="mb-3"></div>
         </div>
-    </div>
-    
-    <hr class="my-4">
-    
-    <!-- Prediction Form Section -->
-    <div class="prediction-section">
-        <h3 class="section-title">Student Performance Prediction</h3>
-    
-    <form action="{{ url_for('predict')}}" method="post">
-        <div class="grid">
-            <div class="form-group">
-                <label>Student Age</label>
-                <input type="number" name="age" value="16" min="15" max="22" required>
+    </section>
+
+    {% if metrics %}
+    <section class="mt-4">
+        <h3 class="section-title mb-3">Visual Insights</h3>
+        <div class="row">
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <i class="bi bi-bar-chart-line me-2"></i>Feature Importance
+                    </div>
+                    <div class="card-body">
+                        {% if feature_importance_img %}
+                            <img src="{{ url_for('serve_figure', filename=feature_importance_img) }}"
+                                 alt="Feature Importance" class="img-fluid mb-3">
+                        {% endif %}
+
+                        {% if metrics.top_features %}
+                            {% set max_imp = metrics.top_features[0].importance if metrics.top_features[0].importance else 1 %}
+                            <p class="small text-muted mb-2">Top drivers of student performance:</p>
+                            <div class="small">
+                                {% for feat in metrics.top_features[:5] %}
+                                    {% set pct = (feat.importance / max_imp * 100) | round(1) %}
+                                    <div class="mb-2">
+                                        <div class="d-flex justify-content-between">
+                                            <span><strong>{{ feat.feature }}</strong></span>
+                                            <span>{{ '%.2f' % feat.importance }}</span>
+                                        </div>
+                                        <div class="progress" style="height: 6px;">
+                                            <div class="progress-bar bg-danger" role="progressbar" style="width: {{ pct }}%"></div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="alert alert-info mb-0">
+                                <i class="bi bi-info-circle me-2"></i>
+                                Train the model to see which features most influence student performance.
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
             </div>
-            <div class="form-group">
-                <label>Past Failures (0-3)</label>
-                <input type="number" name="failures" value="0" min="0" max="3" required>
+
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <i class="bi bi-graph-up me-2"></i>Model Comparison
+                    </div>
+                    <div class="card-body">
+                        {% if model_comparison_img %}
+                            <img src="{{ url_for('serve_figure', filename=model_comparison_img) }}"
+                                 alt="Model Comparison" class="img-fluid mb-3">
+                        {% endif %}
+
+                        {% if metrics.metrics %}
+                            {% set max_r2 = metrics.metrics[metrics.best_model].test_r2 if metrics.best_model in metrics.metrics else 1 %}
+                            <p class="small text-muted mb-2">Top models by R² score:</p>
+                            <div class="small mb-3">
+                                {% for name, m in metrics.metrics.items() %}
+                                    {% set pct = (m.test_r2 / max_r2 * 100) | round(1) if max_r2 else 0 %}
+                                    <div class="mb-2">
+                                        <div class="d-flex justify-content-between">
+                                            <span>
+                                                {{ name }}
+                                                {% if name == metrics.best_model %}
+                                                    <span class="badge bg-success ms-1">Best</span>
+                                                {% endif %}
+                                            </span>
+                                            <span>{{ '%.3f' % m.test_r2 }}</span>
+                                        </div>
+                                        <div class="progress" style="height: 6px;">
+                                            <div class="progress-bar bg-primary" role="progressbar" style="width: {{ pct }}%"></div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="alert alert-info mb-0">
+                                <i class="bi bi-info-circle me-2"></i>
+                                Train the model with different algorithms to compare their performance here.
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
             </div>
-            <div class="form-group">
-                <label>Study Time (1-4 hrs/wk)</label>
-                <input type="number" name="studytime" value="2" min="1" max="4" required>
+
+        </div>
+    </section>
+
+    <section class="mt-4">
+        <h3 class="section-title mb-3">Analytics &amp; Insights</h3>
+        <div class="row g-3 small">
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="fw-semibold mb-1"><i class="bi bi-stars me-1"></i>Best model</div>
+                        {% if metrics.metrics and metrics.best_model %}
+                            {% set bm = metrics.metrics[metrics.best_model] %}
+                            <p class="mb-1">Best model name: <strong>{{ metrics.best_model }}</strong></p>
+                            <p class="mb-1">R² (test): <strong>{{ '%.3f' % bm.test_r2 }}</strong></p>
+                            <p class="mb-0">Total models evaluated: <strong>{{ metrics.metrics|length }}</strong></p>
+                        {% else %}
+                            <p class="mb-0">Train at least one model to see the best performer here.</p>
+                        {% endif %}
+                    </div>
+                </div>
             </div>
-            <div class="form-group">
-                <label>Travel Time (1-4)</label>
-                <input type="number" name="traveltime" value="1" min="1" max="4" required>
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="fw-semibold mb-1"><i class="bi bi-diagram-3 me-1"></i>Model diversity</div>
+                        {% if metrics.metrics %}
+                            <p class="mb-1">Number of models evaluated: <strong>{{ metrics.metrics|length }}</strong></p>
+                            <p class="mb-0">Top feature from importance: <strong>{% if metrics.top_features %}{{ metrics.top_features[0].feature }}{% else %}-{% endif %}</strong></p>
+                        {% else %}
+                            <p class="mb-0">Run training with multiple algorithms to build a diverse model set.</p>
+                        {% endif %}
+                    </div>
+                </div>
             </div>
-            <div class="form-group">
-                <label>Absences (0-93)</label>
-                <input type="number" name="absences" value="0" min="0" max="93" required>
-            </div>
-            <div class="form-group">
-                <label>G1 Score (0-20)</label>
-                <input type="number" name="G1" value="12" min="0" max="20" required>
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="fw-semibold mb-1"><i class="bi bi-lightbulb me-1"></i>Practical note</div>
+                        {% if metrics.top_features %}
+                            <p class="mb-0">Students' outcomes are most sensitive to <strong>{{ metrics.top_features[0].feature }}</strong> and other high-importance features. Focusing interventions there may yield the biggest impact.</p>
+                        {% else %}
+                            <p class="mb-0">Once feature importance is available, this section will summarize where to focus interventions.</p>
+                        {% endif %}
+                    </div>
+                </div>
             </div>
         </div>
-
-        <hr>
-
-        <div class="grid">
-            <div class="form-group">
-                <label>Mother's Education (0-4)</label>
-                <input type="number" name="Medu" value="2" min="0" max="4" required>
-            </div>
-            <div class="form-group">
-                <label>Father's Education (0-4)</label>
-                <input type="number" name="Fedu" value="2" min="0" max="4" required>
-            </div>
-            <div class="form-group">
-                <label>Mother's Job</label>
-                <select name="Mjob">
-                    <option value="other">Other</option>
-                    <option value="at_home">At Home</option>
-                    <option value="health">Health Sector</option>
-                    <option value="services">Services</option>
-                    <option value="teacher">Teacher</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>Internet Access</label>
-                <select name="internet">
-                    <option value="yes">Yes</option>
-                    <option value="no">No</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>Higher Education Goal</label>
-                <select name="higher">
-                    <option value="yes">Yes</option>
-                    <option value="no">No</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>In Romantic Relationship</label>
-                <select name="romantic">
-                    <option value="no">No</option>
-                    <option value="yes">Yes</option>
-                </select>
-            </div>
-            <input type="hidden" name="Fjob" value="other">
-        </div>
-
-        <button type="submit">Generate Forecast</button>
-    </form>
-
-    {% if prediction_text %}
-    <div class="result">
-        {{ prediction_text }}
-    </div>
+    </section>
     {% endif %}
-    </div>
-</div>
-
-<!-- Add JavaScript for handling model training -->
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-$(document).ready(function() {
-    const trainBtn = $('#trainModelBtn');
-    const trainingStatus = $('#trainingStatus');
-    const trainingOutput = $('#trainingOutput');
-    const progressBar = $('#trainingProgress');
-    const modelStatusBadge = $('#modelStatusBadge');
-    const modelStatusText = $('#modelStatusText');
-    const viewDashboardBtn = $('#viewDashboardBtn');
-    
-    // Check model status on page load
-    checkModelStatus();
-    
-    // Train model button click handler
-    trainBtn.on('click', function() {
-        const $btn = $(this).button('loading');
-        trainingStatus.fadeIn();
-        trainingOutput.html('Starting model training...\n');
-        
-        // Disable buttons during training
-        trainBtn.prop('disabled', true);
-        viewDashboardBtn.addClass('disabled');
-        
-        // Start training
-        startTraining();
-    });
-    
-    function startTraining() {
-        // Reset progress
-        progressBar.css('width', '0%').attr('aria-valuenow', 0);
-        trainingOutput.html('Initializing model training...\n');
-        
-        // Start checking training status
-        checkTrainingStatus(0);
-        
-        // Start the training process
-        $.ajax({
-            url: '/train',
-            type: 'POST',
-            success: function(response) {
-                if (response.status === 'success') {
-                    trainingOutput.append('Training started successfully. This may take a few minutes...\n');
-                } else {
-                    trainingOutput.append('Error: ' + response.message + '\n');
-                    trainingComplete(false);
-                }
-            },
-            error: function(xhr, status, error) {
-                trainingOutput.append('Error starting training: ' + error + '\n');
-                trainingComplete(false);
-            }
-        });
-    }
-    
-    function checkTrainingStatus(progress) {
-        // Update progress bar
-        progress = Math.min(progress + Math.random() * 5, 95); // Simulate progress
-        progressBar.css('width', progress + '%').attr('aria-valuenow', progress);
-        
-        // Check training status
-        $.get('/training_status', function(data) {
-            if (data.output) {
-                trainingOutput.append(data.output);
-                trainingOutput.scrollTop(trainingOutput[0].scrollHeight);
-            }
-            
-            if (data.in_progress) {
-                // Continue checking status
-                setTimeout(() => checkTrainingStatus(progress + 5), 1000);
-            } else {
-                // Training complete
-                trainingComplete(true);
-            }
-        }).fail(function() {
-            trainingOutput.append('Error checking training status.\n');
-            trainingComplete(false);
-        });
-    }
-    
-    function trainingComplete(success) {
-        // Update UI based on training result
-        if (success) {
-            progressBar.css('width', '100%').attr('aria-valuenow', 100);
-            trainingOutput.append('\nTraining completed successfully!\n');
-            
-            // Update model status
-            modelStatusBadge.removeClass('error').addClass('ready').text('Ready');
-            modelStatusText.text('Model is trained and ready for predictions.');
-            viewDashboardBtn.removeClass('disabled');
-            
-            // Show success message
-            $('<div class="alert alert-success mt-3">' +
-              '<i class="bi bi-check-circle-fill me-2"></i>' +
-              'Model trained successfully! You can now make predictions.' +
-              '</div>').insertBefore(trainBtn.parent());
-        } else {
-            progressBar.removeClass('progress-bar-animated progress-bar-striped')
-                     .addClass('bg-danger');
-            trainingOutput.append('\nTraining failed. Please try again.\n');
-            
-            // Show error message
-            $('<div class="alert alert-danger mt-3">' +
-              '<i class="bi bi-exclamation-triangle-fill me-2"></i>' +
-              'Training failed. Please check the output and try again.' +
-              '</div>').insertBefore(trainBtn.parent());
-        }
-        
-        // Reset button state
-        trainBtn.button('reset');
-        trainBtn.prop('disabled', false);
-    }
-    
-    function checkModelStatus() {
-        $.get('/check_model', function(data) {
-            if (data.exists) {
-                modelStatusBadge.removeClass('error').addClass('ready').text('Ready');
-                modelStatusText.text('Model is trained and ready for predictions.');
-                viewDashboardBtn.removeClass('disabled');
-            } else {
-                modelStatusBadge.removeClass('ready').addClass('error').text('Not Trained');
-                modelStatusText.text('The model needs to be trained before making predictions.');
-                viewDashboardBtn.addClass('disabled');
-            }
-        });
-    }
-    
-    // Enable tooltips
-    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-    tooltipTriggerList.map(function (tooltipTriggerEl) {
-        return new bootstrap.Tooltip(tooltipTriggerEl);
-    });
-});
-</script>
-
-</body>
-</html>
+{% endblock %}

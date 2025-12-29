@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+        <div>
+            <h2 class="h4 text-uppercase text-muted mb-1">SDG 4: Quality Education</h2>
+            <h1 class="h3 fw-bold mb-1">Predict Student Performance</h1>
+            <p class="text-muted mb-0">Enter student details to predict the final grade (G3).</p>
+        </div>
+    </div>
+
+    {% if not model_exists %}
+    <div class="alert alert-warning d-flex align-items-center mt-3" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+        <div>
+            <strong>No trained model found.</strong>
+            <div class="small">Please train the model first on the Train Model page before making predictions.</div>
+        </div>
+    </div>
+    {% endif %}
+
+    <section class="prediction-section mt-4">
+        <h3 class="section-title mb-3">Prediction Form</h3>
+
+        <form action="{{ url_for('predict') }}" method="post" class="mt-3">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Student Age</label>
+                    <input type="number" class="form-control" name="age" value="16" min="15" max="22" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Past Failures (0-3)</label>
+                    <input type="number" class="form-control" name="failures" value="0" min="0" max="3" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Study Time (1-4 hrs/wk)</label>
+                    <input type="number" class="form-control" name="studytime" value="2" min="1" max="4" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Travel Time (1-4)</label>
+                    <input type="number" class="form-control" name="traveltime" value="1" min="1" max="4" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Absences (0-93)</label>
+                    <input type="number" class="form-control" name="absences" value="0" min="0" max="93" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">G1 Score (0-20)</label>
+                    <input type="number" class="form-control" name="G1" value="12" min="0" max="20" required>
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Mother's Education (0-4)</label>
+                    <input type="number" class="form-control" name="Medu" value="2" min="0" max="4" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Father's Education (0-4)</label>
+                    <input type="number" class="form-control" name="Fedu" value="2" min="0" max="4" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Mother's Job</label>
+                    <select class="form-select" name="Mjob">
+                        <option value="other">Other</option>
+                        <option value="at_home">At Home</option>
+                        <option value="health">Health Sector</option>
+                        <option value="services">Services</option>
+                        <option value="teacher">Teacher</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Internet Access</label>
+                    <select class="form-select" name="internet">
+                        <option value="yes">Yes</option>
+                        <option value="no">No</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Higher Education Goal</label>
+                    <select class="form-select" name="higher">
+                        <option value="yes">Yes</option>
+                        <option value="no">No</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">In Romantic Relationship</label>
+                    <select class="form-select" name="romantic">
+                        <option value="no">No</option>
+                        <option value="yes">Yes</option>
+                    </select>
+                </div>
+                <input type="hidden" name="Fjob" value="other">
+            </div>
+
+            <div class="d-flex justify-content-end mt-4">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-magic me-2"></i>Generate Prediction
+                </button>
+            </div>
+        </form>
+
+        {% if prediction_text %}
+        <div class="result">
+            {{ prediction_text }}
+        </div>
+        {% endif %}
+    </section>
+{% endblock %}
