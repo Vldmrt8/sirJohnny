@@ -18,7 +18,7 @@ training_output = []
 
 # Try to load the model if it exists
 try:
-    model = joblib.load('student_performance_model.pkl')
+    model = joblib.load(os.path.join('models', 'student_performance_model.pkl'))
     print("Model loaded successfully!")
 except (FileNotFoundError, EOFError) as e:
     print(f"No existing model found: {e}")
@@ -43,8 +43,8 @@ def train_model_async():
         
         if result.returncode == 0:
             training_output.append("Training completed successfully!")
-            # Reload the model after training
-            model = joblib.load('student_performance_model.pkl')
+            # Reload model after training
+            model = joblib.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'models', 'student_performance_model.pkl'))
         else:
             training_output.append(f"Error during training: {result.stderr}")
             
@@ -55,7 +55,7 @@ def train_model_async():
 
 @app.route('/')
 def home():
-    model_exists = os.path.exists('student_performance_model.pkl')
+    model_exists = os.path.exists(os.path.join('models', 'student_performance_model.pkl'))
 
     metrics = None
     feature_importance_img = None
@@ -116,7 +116,7 @@ def serve_figure(filename):
 
 @app.route('/predict_page')
 def predict_page():
-    model_exists = os.path.exists('student_performance_model.pkl')
+    model_exists = os.path.exists(os.path.join('models', 'student_performance_model.pkl'))
     return render_template('predict.html', prediction_text=None, model_exists=model_exists)
 
 @app.route('/predict', methods=['POST'])
@@ -149,16 +149,16 @@ def predict():
         prediction = model.predict(input_df)
         output = round(prediction[0], 2)
 
-        model_exists = os.path.exists('student_performance_model.pkl')
+        model_exists = os.path.exists(os.path.join('models', 'student_performance_model.pkl'))
         return render_template('predict.html', prediction_text=f'Predicted Final Grade (G3): {output}', model_exists=model_exists)
 
     except Exception as e:
-        model_exists = os.path.exists('student_performance_model.pkl')
+        model_exists = os.path.exists(os.path.join('models', 'student_performance_model.pkl'))
         return render_template('predict.html', prediction_text=f"Error in prediction: {str(e)}", model_exists=model_exists)
 
 @app.route('/train_page')
 def train_page():
-    model_exists = os.path.exists('student_performance_model.pkl')
+    model_exists = os.path.exists(os.path.join('models', 'student_performance_model.pkl'))
     return render_template('train.html', model_exists=model_exists)
 
 @app.route('/table_records', methods=['GET', 'POST'])
@@ -291,7 +291,7 @@ def get_training_status():
 def check_model():
     """Endpoint to check if model exists"""
     return jsonify({
-        'exists': os.path.exists('student_performance_model.pkl')
+        'exists': os.path.exists(os.path.join('models', 'student_performance_model.pkl'))
     })
 
 @app.route('/top_models')
@@ -338,10 +338,10 @@ if __name__ == "__main__":
     os.makedirs('reports/figures', exist_ok=True)
     os.makedirs('uploads', exist_ok=True)
     
-    # Try to load the model if it exists
-    if os.path.exists('student_performance_model.pkl'):
+    # Try to load model if it exists
+    if os.path.exists(os.path.join('models', 'student_performance_model.pkl')):
         try:
-            model = joblib.load('student_performance_model.pkl')
+            model = joblib.load(os.path.join('models', 'student_performance_model.pkl'))
             print("Model loaded successfully!")
         except Exception as e:
             print(f"Error loading model: {e}")
